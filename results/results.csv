@@ -1,0 +1,5 @@
+type,cost_per_stall,capex_1_5_stalls,monthly_rent_6_5pct
+surface,8000,12000,65
+podium,32000,48000,260
+under1,58000,87000,471
+under3,85000,127500,691

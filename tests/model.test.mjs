@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parkingCapexPerUnit, monthlyShadowRent } from '../web/js/model.js';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const data = JSON.parse(fs.readFileSync(path.join(root, 'web/data/study.json'), 'utf8'));
+
+test('4 garage types present', () => assert.equal(data.types.length, 4));
+test('1.5 underground stalls @ $58k = $87k', () => assert.equal(parkingCapexPerUnit(1.5, 58000), 87000));
+test('zero stalls gives zero shadow cost', () => assert.equal(monthlyShadowRent(0, 58000, 6.5), 0));
+test('monthly rent @ 6% on $60k = $300/mo', () => assert.equal(monthlyShadowRent(1, 60000, 6), 300));
+test('1.5 underground @ 6.5% > $450/mo', () => assert.ok(monthlyShadowRent(1.5, 58000, 6.5) > 450));
+test('deep basement > 10x surface lot', () => assert.ok(data.types[3].cost / data.types[0].cost > 10));
+test('capex scales linearly with stalls', () => assert.equal(parkingCapexPerUnit(2, 30000), 2 * parkingCapexPerUnit(1, 30000)));
+test('monthly rent scales linearly with rate', () => assert.ok(Math.abs(monthlyShadowRent(1, 50000, 8) / monthlyShadowRent(1, 50000, 4) - 2) < 1e-9));
+test('garage deck cheaper than underground', () => assert.ok(data.types[1].cost < data.types[2].cost));
+test('surface lot 1.5 stalls = $12k', () => assert.equal(parkingCapexPerUnit(1.5, 8000), 12000));
+test('types sorted ascending by cost', () => { for(let i=0;i<3;i++) assert.ok(data.types[i].cost < data.types[i+1].cost); });
+test('all costs positive', () => data.types.forEach(t => assert.ok(t.cost > 0)));

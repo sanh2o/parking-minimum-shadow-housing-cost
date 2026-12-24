@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Mandatory Parking Shadow Tax</title>
+<meta name="description" content="How much does mandating 1.5 underground parking spaces silently add to the price of every new apartment?">
+<meta property="og:title" content="Mandatory Parking Shadow Tax">
+<meta property="og:image" content="og-card.png">
+<link rel="stylesheet" href="css/site.css">
+</head><body>
+<header class="mast"><div class="in"></div></header>
+<main class="wrap">
+<section class="hero">
+  <div class="kicker">Tier 3 Audit · #334 · Taboo civic, legal & death math · NagaraAtlas · US / CA / IN / AU</div>
+  <h1>How much does mandating 1.5 underground parking spaces silently add to the price of every new apartment?</h1>
+  <p class="thesis" id="thesis">Computing baseline from open parameters...</p>
+</section>
+<div class="kpis" id="kpis"></div>
+<div class="card panel" style="margin:16px 0">
+  <h3>Hidden parking cost added per apartment ($k, 1.5 stalls/unit)</h3>
+  <div id="chart"></div>
+  <p class="small" style="margin:8px 0 0;color:var(--muted)" id="chart-note">Underground stalls cost $45k–$75k each to excavate, vent, and waterproof — far exceeding land cost alone.</p>
+</div>
+<div class="card panel">
+  <div class="sec-h"><h3 style="margin:0">Construction cost per mandatory parking regime</h3><a class="small" href="calculator.html">Open interactive lab →</a></div>
+  <div class="tbl"><table id="tbl"></table></div>
+</div>
+</main>
+<footer><div class="in"></div></footer>
+<script type="module">
+import { COL, fmt, svg, text, scale, nice, ticks, hover, clear, renderChrome } from './js/kit.js';
+import { parkingCapexPerUnit, monthlyShadowRent } from './js/model.js';
+renderChrome({ brandMain: "One Stall \u2248 One Bedroom", brandSub: "Minimum-Parking Rent Audit", repo: "https://github.com/sanh2o/parking-minimum-shadow-housing-cost", tabs: [['home','index.html',"Overview"],['calc','calculator.html',"Calculator"],['meth','methods.html',"Methods"]], active: 'home', footerHtml: '<span>Open-data &amp; first-principles audit</span><span>MIT License</span>' });
+const data = await (await fetch('./data/study.json')).json();
+const rows=data.types.map(t=>({...t,cap:parkingCapexPerUnit(1.5,t.cost),rent:monthlyShadowRent(1.5,t.cost,6.5)}));
+document.getElementById('thesis').innerHTML = `Even tenants without a car pay for concrete buried underground. Mandating <strong>1.5 underground stalls per apartment</strong> adds <strong>$${(rows[2].cap/1000).toFixed(0)}k</strong> in capex — roughly <strong>$${rows[2].rent.toFixed(0)}/month</strong> in permanent hidden rent.`;
+document.getElementById('kpis').innerHTML = `<div class="kpi good"><b>$${(rows[0].cap/1000).toFixed(0)}k</b><span>Surface (1.5 stalls)</span></div><div class="kpi"><b>$${(rows[1].cap/1000).toFixed(0)}k</b><span>Deck (1.5 stalls)</span></div><div class="kpi warn"><b>$${(rows[2].cap/1000).toFixed(0)}k</b><span>Underground (1.5)</span></div><div class="kpi warn"><b>$${rows[2].rent.toFixed(0)}/mo</b><span>Shadow rent @ 6.5%</span></div>`;
+const W=680, H=195, sx=scale(0, 150, 215, W-80);
+const g=svg('svg',{viewBox:`0 0 ${W} ${H}`,class:'chart'},document.getElementById('chart'));
+rows.forEach((r,i)=>{const y=18+i*42, k=r.cap/1000;text(g,207,y+17,r.label,{'text-anchor':'end','font-size':10.5});const b=svg('rect',{x:215,y:y+2,width:sx(k)-215,height:24,rx:3,fill:k>50?COL.terra:COL.teal},g);text(g,sx(k)+6,y+18,`$${k.toFixed(0)}k ($${r.rent.toFixed(0)}/mo)`,{class:'lbl'});hover(b,`<b>${r.label}</b><br>$${r.cost.toLocaleString()}/stall · ${r.note}`);});
+document.getElementById('tbl').innerHTML = `<thead><tr><th>Structure</th><th class="num">$/Stall</th><th class="num">1.5 Stalls</th><th class="num">Shadow Rent</th><th>Note</th></tr></thead><tbody>`+rows.map(r=>`<tr><td>${r.label}</td><td class="num">$${r.cost.toLocaleString()}</td><td class="num">$${r.cap.toLocaleString()}</td><td class="num">$${r.rent.toFixed(0)}/mo</td><td>${r.note}</td></tr>`).join('')+`</tbody>`;
+</script>
+</body></html>
